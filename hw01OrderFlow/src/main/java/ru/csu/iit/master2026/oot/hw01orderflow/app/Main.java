@@ -13,6 +13,8 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.Promo;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw01orderflow.infra.InMemoryOrderRepository;
 
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.SameDayDelivery;
+
 import java.util.List;
 
 import static ru.csu.iit.master2026.oot.hw01orderflow.domain.Money.rubles;
@@ -67,6 +69,13 @@ public class Main {
                 .customer(anna)
                 .items(kettleAndMugs)
                 .delivery(new Pickup()));
+
+        Order fourth = placeOrder.place(Order.builder()
+                .customer(boris)
+                .item("Смартфон", 1, rubles(45000))
+                .delivery(new SameDayDelivery()));
+        payOrder.pay(fourth.id(), rubles(45900)); // 45000 + 900 (стоимость SameDayDelivery)
+        shipOrder.ship(fourth.id());
 
         System.out.println(report.render());
         System.out.println();

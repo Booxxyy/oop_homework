@@ -5,18 +5,39 @@ package ru.csu.iit.master2026.oot.hw01bank;
  */
 public final class Transfer implements Command {
 
+    private final Account from;
+    private final Account to;
+    private final Amount amount;
+
     /** @throws IllegalArgumentException если {@code from} и {@code to} — один и тот же счёт */
     public Transfer(Account from, Account to, Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        if (from.equals(to)) {
+            throw new IllegalArgumentException("Нельзя перевести на тот же счёт");
+        }
+        this.from = from;
+        this.to = to;
+        this.amount = amount;
     }
 
     @Override
     public void execute() {
-        throw new UnsupportedOperationException("TODO");
+        from.withdraw(amount);
+        try {
+            to.deposit(amount);
+        } catch (Exception e) {
+            from.deposit(amount); // откат
+            throw e;
+        }
     }
 
     @Override
     public void undo() {
-        throw new UnsupportedOperationException("TODO");
+        to.withdraw(amount);
+        try {
+            from.deposit(amount);
+        } catch (Exception e) {
+            to.deposit(amount); // откат отката
+            throw e;
+        }
     }
 }

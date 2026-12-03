@@ -29,6 +29,8 @@ class OrderScenariosTest {
     private final PayOrder payOrder = new PayOrder(repository, notifier);
     private final CancelOrder cancelOrder = new CancelOrder(repository, notifier);
 
+    private final ShipOrder shipOrder = new ShipOrder(repository, notifier);
+
     @Test
     void заказ_сохранён_и_клиент_уведомлён() {
         Order order = placeOrder.place(
@@ -58,5 +60,47 @@ class OrderScenariosTest {
 
         assertThat(notifier.events).containsExactly(
                 "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+    }
+
+    // Задача 2 (Часть Б)
+    @Test
+    void возврат_заказа_из_статуса_SHIPPED() {
+        // Arrange
+        Order order = createAndShipOrder();
+
+        // Act
+        order.returnOrder();
+
+        // Assert
+        assertThat(order.status()).isEqualTo(OrderStatus.RETURNED);
+        assertThat(order.status().paid()).isFalse();
+    }
+
+    @Test
+    void запрет_возврата_из_других_статусов() {
+        Order newOrder = createNewOrder();
+        assertThatThrownBy(() -> newOrder.returnOrder())
+                .isInstanceOf(IllegalStateException.class);
+
+        Order paidOrder = createPaidOrder();
+        assertThatThrownBy(() -> paidOrder.returnOrder())
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    private Order createNewOrder() {
+        return placeOrder.place(
+                Order.builder().customer(anna).items(laptop).delivery(new ExpressDelivery()));
+    }
+
+    private Order createPaidOrder() {
+        Order order = createNewOrder();
+        payOrder.pay(order.id(), order.total()); // Оплачиваем точной суммой
+        return order;
+    }
+
+    private Order createAndShipOrder() {
+        Order order = createPaidOrder();
+        shipOrder.ship(order.id()); // Меняем статус на SHIPPED
+        return order;
     }
 }

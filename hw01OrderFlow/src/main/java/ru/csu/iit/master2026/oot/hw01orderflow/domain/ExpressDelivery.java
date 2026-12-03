@@ -14,4 +14,15 @@ public record ExpressDelivery() implements DeliveryTariff {
     public int days() {
         return 1;
     }
+
+
+    @Override
+    public boolean isExpress() {
+        return true;
+    }
+
+    @Override
+    public String notificationSuffix() {
+        return "Экспресс-доставка: привезём завтра.";
+    }
 }

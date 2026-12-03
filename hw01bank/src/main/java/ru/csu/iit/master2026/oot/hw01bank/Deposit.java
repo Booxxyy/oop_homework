@@ -3,17 +3,24 @@ package ru.csu.iit.master2026.oot.hw01bank;
 /** Пополнение счёта. Отмена снимает те же деньги — если они ещё на счёте. */
 public final class Deposit implements Command {
 
+    private final Account account;
+    private final Amount amount;
+
     public Deposit(Account account, Amount amount) {
-        throw new UnsupportedOperationException("TODO");
+        this.account = account;
+        this.amount = amount;
     }
 
     @Override
     public void execute() {
-        throw new UnsupportedOperationException("TODO");
+        account.deposit(amount);
     }
 
     @Override
     public void undo() {
-        throw new UnsupportedOperationException("TODO");
+        if (!account.available().isAtLeast(amount)) {
+            throw new IllegalStateException("Невозможно отменить пополнение: на счёте недостаточно средств");
+        }
+        account.withdraw(amount);
     }
 }
