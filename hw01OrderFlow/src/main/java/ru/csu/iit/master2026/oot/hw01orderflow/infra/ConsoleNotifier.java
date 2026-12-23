@@ -14,6 +14,8 @@ public final class ConsoleNotifier implements Notifier {
     public void orderPlaced(Order order) {
         String text = order.customer().name() + ", заказ " + order.id()
                 + " принят. Сумма: " + order.total();
+
+        // тк было instanceof ExpressDelivery то меняем на вызов метода тарифа
         String suffix = order.delivery().notificationSuffix();
         if (!suffix.isEmpty()) {
             text += " " + suffix;

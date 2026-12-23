@@ -120,6 +120,7 @@ public final class Order implements Iterable<OrderItem> {
         status = status.cancel();
     }
 
+    // 2. метод возвр заказа
     public void returnOrder() {
         status = status.returnOrder();
     }

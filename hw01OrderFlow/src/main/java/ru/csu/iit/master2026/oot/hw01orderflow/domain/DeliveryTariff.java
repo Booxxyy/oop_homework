@@ -12,7 +12,9 @@ public interface DeliveryTariff {
 
     int days();
 
+    // экспресс да нет
     boolean isExpress();
 
+    // текст для уведомления
     String notificationSuffix();
 }

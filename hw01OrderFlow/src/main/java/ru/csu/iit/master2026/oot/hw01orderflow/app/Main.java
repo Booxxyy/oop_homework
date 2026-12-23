@@ -70,6 +70,7 @@ public class Main {
                 .items(kettleAndMugs)
                 .delivery(new Pickup()));
 
+        // добавляем заказ с SameDayDelivery для демонстрации
         Order fourth = placeOrder.place(Order.builder()
                 .customer(boris)
                 .item("Смартфон", 1, rubles(45000))

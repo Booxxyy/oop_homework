@@ -14,11 +14,13 @@ public record SameDayDelivery() implements DeliveryTariff {
         return 0;
     }
 
+    // считается экспрессом
     @Override
     public boolean isExpress() {
         return true;
     }
 
+    // текст для уведомления
     @Override
     public String notificationSuffix() {
         return "Доставка в день заказа: привезём сегодня.";

@@ -43,6 +43,7 @@ public enum OrderStatus {
             return true;
         }
 
+        // 2. переход SHIPPED в RETURNED
         @Override
         OrderStatus returnOrder() {
             return RETURNED;
@@ -51,6 +52,7 @@ public enum OrderStatus {
 
     CANCELLED,
 
+    // 2. новый статус возвращен
     RETURNED;
 
     /** Переходы по умолчанию запрещены: статус разрешает только свои. */
@@ -66,6 +68,7 @@ public enum OrderStatus {
         throw forbidden("отменить");
     }
 
+    // 2. базовый метод возврата запрещён по умолчанию
     OrderStatus returnOrder() {
         throw forbidden("вернуть");
     }

@@ -16,11 +16,13 @@ public record ExpressDelivery() implements DeliveryTariff {
     }
 
 
+    // тариф экспресс ?
     @Override
     public boolean isExpress() {
         return true;
     }
 
+    // текст для уведомления
     @Override
     public String notificationSuffix() {
         return "Экспресс-доставка: привезём завтра.";

@@ -4,6 +4,7 @@ import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderId;
 
+// 2. сценарий возврата заказа (аналог CancelOrder)
 public final class ReturnOrder {
     private final OrderRepository orders;
     private final Notifier notifier;
@@ -13,6 +14,7 @@ public final class ReturnOrder {
         this.notifier = notifier;
     }
 
+    // 2. метод возврат находит заказ, меняет статус, сохраняет, уведомляет
     public void returnOrder(OrderId id) {
         Order order = orders.find(id)
                 .orElseThrow(() -> new IllegalArgumentException("Заказ не найден: " + id));
@@ -20,7 +22,7 @@ public final class ReturnOrder {
         order.returnOrder();
         orders.save(order);
 
-        // При возврате деньги возвращаются автоматически
+        // 2. используем существующий orderCancelled — возврат = отмена с возвратом денег
         Money refund = order.total();
         notifier.orderCancelled(order, refund); // Используем существующее уведомление об отмене/возврате
     }

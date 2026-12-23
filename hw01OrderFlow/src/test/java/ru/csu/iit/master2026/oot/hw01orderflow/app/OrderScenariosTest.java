@@ -29,6 +29,7 @@ class OrderScenariosTest {
     private final PayOrder payOrder = new PayOrder(repository, notifier);
     private final CancelOrder cancelOrder = new CancelOrder(repository, notifier);
 
+    // 2. сценарий отправки для тестов возврата
     private final ShipOrder shipOrder = new ShipOrder(repository, notifier);
 
     @Test
@@ -63,6 +64,7 @@ class OrderScenariosTest {
     }
 
     // Задача 2 (Часть Б)
+    // 2. тест успешного возврата из SHIPPED
     @Test
     void возврат_заказа_из_статуса_SHIPPED() {
         // Arrange
@@ -76,6 +78,7 @@ class OrderScenariosTest {
         assertThat(order.status().paid()).isFalse();
     }
 
+    // 2. тест запрета возврата из NEW и PAID
     @Test
     void запрет_возврата_из_других_статусов() {
         Order newOrder = createNewOrder();
@@ -87,6 +90,7 @@ class OrderScenariosTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    // вспомогательные методы для построения заказов
     private Order createNewOrder() {
         return placeOrder.place(
                 Order.builder().customer(anna).items(laptop).delivery(new ExpressDelivery()));

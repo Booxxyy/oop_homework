@@ -22,32 +22,42 @@ public abstract class SalesReport {
         StringBuilder out = new StringBuilder();
         header(out);
         List<Order> all = orders.findAll();
+
+        // 2.счетчик для отфильтрованных заказов
         int count = 0;
         int express = 0;
         Money revenue = Money.ZERO;
+
+        // 2.ищем крупнейший только отфильтрованных
         Order largestOrder = null;
 
         for (Order order : all) {
             if (!include(order)) continue;
 
-            count++;
+            count++; // 2.считаем только отфильтрованные
+
+            // 2. было instanceof ExpressDelivery замена на вызов метода
             if (order.delivery().isExpress()) {
                 express++;
             }
             if (order.status().paid()) {
                 revenue = revenue.plus(order.total());
             }
+
+            // 2. ищем крупнейший среди отфильтрованных
             if (largestOrder == null || order.total().compareTo(largestOrder.total()) > 0) {
                 largestOrder = order;
             }
             row(out, order);
         }
 
+        // 2. теперь передаем колво count а не all size
         Optional<OrderId> largest = Optional.ofNullable(largestOrder).map(Order::id);
         footer(out, new Totals(count, express, revenue, largest));
         return out.toString();
     }
 
+    // 2. хук-метод, по умолчанию включаем все заказы
     protected boolean include(Order order) {
         return true;
     }

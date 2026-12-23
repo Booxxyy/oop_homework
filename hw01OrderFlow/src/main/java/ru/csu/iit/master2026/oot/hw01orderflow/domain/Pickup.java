@@ -13,12 +13,13 @@ public record Pickup() implements DeliveryTariff {
         return 0;
     }
 
-
+    // самовывоз не экспресс
     @Override
     public boolean isExpress() {
         return false;
     }
 
+    // текста нет для уведа
     @Override
     public String notificationSuffix() {
         return "";
