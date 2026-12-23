@@ -14,17 +14,4 @@ public record ExpressDelivery() implements DeliveryTariff {
     public int days() {
         return 1;
     }
-
-
-    // тариф экспресс ?
-    @Override
-    public boolean isExpress() {
-        return true;
-    }
-
-    // текст для уведомления
-    @Override
-    public String notificationSuffix() {
-        return "Экспресс-доставка: привезём завтра.";
-    }
 }

@@ -1,14 +1,23 @@
 package ru.csu.iit.master2026.oot.hw01orderflow.app;
 
+import ru.csu.iit.master2026.oot.hw01orderflow.domain.ExpressDelivery;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw01orderflow.domain.OrderId;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Отчёт для бухгалтерии: строка на заказ и итоги.
+ *
+ * <p>Паттерн «Шаблонный метод»: {@link #render()} — неизменный скелет (обойти заказы, посчитать
+ * итоги), а формат строк и итогов — шаги, которые определяют подклассы.
+ */
 public abstract class SalesReport {
 
+    /** Итоги отчёта: сколько заказов, сколько экспресс, выручка по оплаченным, крупнейший. */
     public record Totals(int count, int express, Money revenue, Optional<OrderId> largest) {
     }
 
@@ -18,50 +27,30 @@ public abstract class SalesReport {
         this.orders = orders;
     }
 
+    /** Шаблонный метод: final — подкласс меняет шаги, но не порядок. */
     public final String render() {
         StringBuilder out = new StringBuilder();
         header(out);
         List<Order> all = orders.findAll();
-
-        // 2.счетчик для отфильтрованных заказов
-        int count = 0;
         int express = 0;
         Money revenue = Money.ZERO;
-
-        // 2.ищем крупнейший только отфильтрованных
-        Order largestOrder = null;
-
         for (Order order : all) {
-            if (!include(order)) continue;
-
-            count++; // 2.считаем только отфильтрованные
-
-            // 2. было instanceof ExpressDelivery замена на вызов метода
-            if (order.delivery().isExpress()) {
+            if (order.delivery() instanceof ExpressDelivery) {
                 express++;
             }
             if (order.status().paid()) {
                 revenue = revenue.plus(order.total());
             }
-
-            // 2. ищем крупнейший среди отфильтрованных
-            if (largestOrder == null || order.total().compareTo(largestOrder.total()) > 0) {
-                largestOrder = order;
-            }
             row(out, order);
         }
-
-        // 2. теперь передаем колво count а не all size
-        Optional<OrderId> largest = Optional.ofNullable(largestOrder).map(Order::id);
-        footer(out, new Totals(count, express, revenue, largest));
+        Optional<OrderId> largest = all.stream()
+                .max(Comparator.comparing(Order::total))
+                .map(Order::id);
+        footer(out, new Totals(all.size(), express, revenue, largest));
         return out.toString();
     }
 
-    // 2. хук-метод, по умолчанию включаем все заказы
-    protected boolean include(Order order) {
-        return true;
-    }
-
+    /** Крючок (hook): по умолчанию заголовка нет. */
     protected void header(StringBuilder out) {
     }
 

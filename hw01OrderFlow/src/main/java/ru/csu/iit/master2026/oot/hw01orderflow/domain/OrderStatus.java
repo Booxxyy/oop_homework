@@ -3,8 +3,7 @@ package ru.csu.iit.master2026.oot.hw01orderflow.domain;
 /**
  * Статус заказа. Паттерн «Состояние»: каждый статус сам знает, куда из него можно перейти.
  *
- * <p>Переходы: NEW → PAID → SHIPPED; NEW и PAID → CANCELLED; SHIPPED → RETURNED.
- * Остальное — исключение.
+ * <p>Переходы: NEW → PAID → SHIPPED; NEW и PAID → CANCELLED. Остальное — исключение.
  */
 public enum OrderStatus {
 
@@ -42,18 +41,9 @@ public enum OrderStatus {
         public boolean paid() {
             return true;
         }
-
-        // 2. переход SHIPPED в RETURNED
-        @Override
-        OrderStatus returnOrder() {
-            return RETURNED;
-        }
     },
 
-    CANCELLED,
-
-    // 2. новый статус возвращен
-    RETURNED;
+    CANCELLED;
 
     /** Переходы по умолчанию запрещены: статус разрешает только свои. */
     OrderStatus pay() {
@@ -66,11 +56,6 @@ public enum OrderStatus {
 
     OrderStatus cancel() {
         throw forbidden("отменить");
-    }
-
-    // 2. базовый метод возврата запрещён по умолчанию
-    OrderStatus returnOrder() {
-        throw forbidden("вернуть");
     }
 
     /** Деньги за заказ получены. */

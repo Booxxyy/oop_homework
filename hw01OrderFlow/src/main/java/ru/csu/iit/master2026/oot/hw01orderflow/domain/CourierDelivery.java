@@ -15,16 +15,4 @@ public record CourierDelivery() implements DeliveryTariff {
     public int days() {
         return 3;
     }
-
-    // курьер не экспресс
-    @Override
-    public boolean isExpress() {
-        return false;
-    }
-
-    // текста для уведомления нет
-    @Override
-    public String notificationSuffix() {
-        return "";
-    }
 }
