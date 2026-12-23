@@ -30,8 +30,16 @@ class OrderScenariosTest {
     private final InMemoryOrderRepository repository = new InMemoryOrderRepository();
     private final RecordingNotifier notifier = new RecordingNotifier();
     private final Clock clock = Clock.fixed(Instant.parse("2024-12-10T10:00:00Z"), ZoneId.of("UTC"));
+
+    // задание 3
+    private final OrderEvents testEvents = event -> {
+        if (event instanceof OrderPaid paid) {
+            notifier.orderPaid(paid.order());
+        }
+    };
+
     private final PlaceOrder placeOrder = new PlaceOrder(repository, notifier, clock);
-    private final PayOrder payOrder = new PayOrder(repository, notifier);
+    private final PayOrder payOrder = new PayOrder(repository, testEvents); // Задание 3: OrderEvents вместо Notifier
     private final CancelOrder cancelOrder = new CancelOrder(repository, notifier);
 
     @Test

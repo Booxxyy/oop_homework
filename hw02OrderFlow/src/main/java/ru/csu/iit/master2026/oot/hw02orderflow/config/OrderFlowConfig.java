@@ -1,5 +1,6 @@
 package ru.csu.iit.master2026.oot.hw02orderflow.config;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
@@ -32,8 +33,8 @@ public class OrderFlowConfig {
     }
 
     @Bean
-    public PayOrder payOrder(OrderRepository orders, Notifier notifier) {
-        return new PayOrder(orders, notifier);
+    public PayOrder payOrder(OrderRepository orders, OrderEvents events) {
+        return new PayOrder(orders, events);
     }
 
     @Bean
@@ -54,5 +55,11 @@ public class OrderFlowConfig {
     @Bean
     public SalesReport csvSalesReport(OrderRepository orders) {
         return new CsvSalesReport(orders);
+    }
+
+    // 3 задание
+    @Bean
+    public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
+        return new SpringOrderEvents(publisher);
     }
 }
