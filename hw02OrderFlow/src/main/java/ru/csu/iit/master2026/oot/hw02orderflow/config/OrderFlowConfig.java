@@ -4,7 +4,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.*;
-import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.*;
 import java.time.Clock;
 
@@ -22,9 +21,10 @@ public class OrderFlowConfig {
         return new InMemoryOrderRepository();
     }
 
+    // 5 задание, часть А6 - декоратор ThrottlingNotifier
     @Bean
-    public Notifier notifier() {
-        return new ConsoleNotifier();
+    public Notifier notifier(Clock clock) {
+        return new ThrottlingNotifier(new ConsoleNotifier(), clock, 10);
     }
 
     @Bean
@@ -37,9 +37,10 @@ public class OrderFlowConfig {
         return new PayOrder(orders, events);
     }
 
+    // 5 задание, часть Б2 - изменён ShipOrder
     @Bean
-    public ShipOrder shipOrder(OrderRepository orders, Notifier notifier) {
-        return new ShipOrder(orders, notifier);
+    public ShipOrder shipOrder(OrderRepository orders, OrderEvents events) {
+        return new ShipOrder(orders, events);
     }
 
     @Bean
@@ -61,5 +62,11 @@ public class OrderFlowConfig {
     @Bean
     public OrderEvents orderEvents(ApplicationEventPublisher publisher) {
         return new SpringOrderEvents(publisher);
+    }
+
+    // 5 задание, часть Б2 - подписчик для начисления баллов
+    @Bean
+    public LoyaltyPoints loyaltyPoints(Clock clock) {
+        return new LoyaltyPoints(clock);
     }
 }
