@@ -4,24 +4,33 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Set;
 
 // 4 задание
 /**
- * Фильтр: проверяет API-ключ в заголовке X-API-Key
- * Если ключ неверный - возвращает 401
+ * Фильтр: проверка API-ключа. Если нет или неизвестен то 401
  */
 public final class ApiKeyFilter implements Filter {
 
-    private static final String VALID_KEY = "secret-key-123";
+    private final Set<String> keys;
+
+    public ApiKeyFilter(Set<String> keys) {
+        this.keys = keys;
+    }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        String apiKey = ((HttpServletRequest) request).getHeader("X-API-Key");
-        if (!VALID_KEY.equals(apiKey)) {
-            ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Неверный API-ключ");
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        HttpServletResponse httpResponse = (HttpServletResponse) response;
+
+        String apiKey = httpRequest.getHeader("X-Api-Key");
+        if (apiKey == null || !keys.contains(apiKey)) {
+            httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            httpResponse.getWriter().write("Нужен ключ API");
             return;
         }
+
         chain.doFilter(request, response);
     }
 }
